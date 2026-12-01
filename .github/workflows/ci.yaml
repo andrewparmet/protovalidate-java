@@ -50,8 +50,8 @@ jobs:
             jar_variant="${variant%%-*}"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant start" >> timings.txt
             java -jar "$jar_variant.jar" \
-              'ValidationBenchmark.(validateBenchMap|validateWrapperTesting|validateRepeatedRule|validateBenchEnumRules)$' \
-              -p enableNativeRules=false -f 1 -wi 3 -w 2s -i 5 -r 2s \
+              'ValidationBenchmark.validateRepeatedRule$' \
+              -p enableNativeRules=false -f 3 -wi 3 -w 2s -i 5 -r 2s \
               -jvmArgs '-Xms512m -Xmx512m' -prof gc -rf json -rff "$variant.json" \
               | tee "$variant.log"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant end" >> timings.txt
