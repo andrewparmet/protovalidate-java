@@ -22,7 +22,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/benchmarks"
           for revision in \
             main:d50e6089368164ac49cba49787edd9db64f24ac2 \
-            lazy:7aa122245520a35e188cdfcfafad78e6b243e1af \
             final:90e5d3e2ee12c4f7b3c2c487d05ead12824b386a
           do
             label="${revision%%:*}"
@@ -35,7 +34,7 @@ jobs:
             printf '%s %s\n' "$label" "$sha" >> "$RUNNER_TEMP/benchmarks/revisions.txt"
           done
           ./gradlew --stop
-      - name: Compare main and both adapter models
+      - name: Check enum allocations across JVM forks
         run: |
           cd "$RUNNER_TEMP/benchmarks"
           java -version 2> java-version.txt
@@ -46,13 +45,13 @@ jobs:
           monitor_pid=$!
           trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
           sleep 15
-          for variant in main-a lazy-a final-a final-b lazy-b main-b
+          for variant in main-a final-a final-b main-b
           do
             jar_variant="${variant%%-*}"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant start" >> timings.txt
             java -jar "$jar_variant.jar" \
-              'ValidationBenchmark.(validateBenchMap|validateWrapperTesting|validateRepeatedRule|validateBenchEnumRules)$' \
-              -p enableNativeRules=false -f 1 -wi 3 -w 2s -i 5 -r 2s \
+              'ValidationBenchmark.validateBenchEnumRules$' \
+              -p enableNativeRules=false -f 3 -wi 3 -w 2s -i 5 -r 2s \
               -jvmArgs '-Xms512m -Xmx512m' -prof gc -rf json -rff "$variant.json" \
               | tee "$variant.log"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant end" >> timings.txt
