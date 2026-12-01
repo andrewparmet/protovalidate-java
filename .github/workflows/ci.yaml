@@ -22,7 +22,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/benchmarks"
           for revision in \
             main:d50e6089368164ac49cba49787edd9db64f24ac2 \
-            before:e93bc748f89dfbc0000e0359775645630494438f \
             final:7aa122245520a35e188cdfcfafad78e6b243e1af
           do
             label="${revision%%:*}"
@@ -46,16 +45,13 @@ jobs:
           monitor_pid=$!
           trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
           sleep 15
-          for variant in main before final main-control
+          for variant in main-a final-a final-b main-b
           do
-            jar_variant="$variant"
-            if [ "$variant" = main-control ]; then
-              jar_variant=main
-            fi
+            jar_variant="${variant%%-*}"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant start" >> timings.txt
             java -jar "$jar_variant.jar" \
-              'ValidationBenchmark.(validateBenchMap|validateWrapperTesting|validateRepeatedRule|validateBenchEnumRules)$' \
-              -p enableNativeRules=false -f 2 -wi 3 -w 2s -i 5 -r 2s \
+              'ValidationBenchmark.validateRepeatedRule$' \
+              -p enableNativeRules=false -f 3 -wi 3 -w 2s -i 5 -r 2s \
               -jvmArgs '-Xms512m -Xmx512m' -prof gc -rf json -rff "$variant.json" \
               | tee "$variant.log"
             date -u +"%Y-%m-%dT%H:%M:%SZ $variant end" >> timings.txt
