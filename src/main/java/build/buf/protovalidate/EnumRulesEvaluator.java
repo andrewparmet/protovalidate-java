@@ -56,8 +56,8 @@ final class EnumRulesEvaluator implements Evaluator {
 
   /**
    * Builds a {@link EnumRulesEvaluator} for the {@code const}/{@code in}/{@code not_in} rules on
-   * the supplied {@code FieldRules.Builder}'s enum sub-message. Returns null when the enum sub-
-   * message is unset, has unknown fields, or has none of the covered rules. The {@code
+   * the supplied {@code FieldRules.Builder}'s enum sub-message. Returns null when the enum
+   * sub-message is unset, has unknown fields, or has none of the covered rules. The {@code
    * defined_only} field is left untouched on the residual so the existing {@link
    * build.buf.protovalidate.EnumEvaluator} continues to handle it.
    */
@@ -122,7 +122,7 @@ final class EnumRulesEvaluator implements Evaluator {
     if (!inVals.isEmpty() && !inVals.contains(actual)) {
       RuleViolation.Builder b =
           NativeViolations.newViolation(
-              IN_SITE, null, "must be in list " + RuleBase.formatList(inVals), val, actual);
+              IN_SITE, null, "must be in list " + RuleBase.formatList(inVals), val, inVals);
       violations = RuleBase.add(violations, b);
       if (failFast) {
         return base.done(violations);
@@ -136,7 +136,7 @@ final class EnumRulesEvaluator implements Evaluator {
               null,
               "must not be in list " + RuleBase.formatList(notInVals),
               val,
-              actual);
+              notInVals);
       violations = RuleBase.add(violations, b);
       if (failFast) {
         return base.done(violations);

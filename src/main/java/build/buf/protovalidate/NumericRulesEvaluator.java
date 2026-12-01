@@ -227,6 +227,16 @@ final class NumericRulesEvaluator<T extends Number & Comparable<T>> implements E
       }
     }
 
+    if (lowerKind != LowerBound.NONE || upperKind != UpperBound.NONE) {
+      RuleViolation.Builder rangeViolation = buildRangeViolation(val, actual);
+      if (rangeViolation != null) {
+        violations = RuleBase.add(violations, rangeViolation);
+        if (failFast) {
+          return base.done(violations);
+        }
+      }
+    }
+
     if (!inVals.isEmpty() && !containsValue(inVals, actual)) {
       violations =
           RuleBase.add(
@@ -236,7 +246,7 @@ final class NumericRulesEvaluator<T extends Number & Comparable<T>> implements E
                   null,
                   "must be in list " + formatList(inVals),
                   val,
-                  actual));
+                  inVals));
       if (failFast) {
         return base.done(violations);
       }
@@ -251,7 +261,7 @@ final class NumericRulesEvaluator<T extends Number & Comparable<T>> implements E
                   null,
                   "must not be in list " + formatList(notInVals),
                   val,
-                  actual));
+                  notInVals));
       if (failFast) {
         return base.done(violations);
       }
@@ -263,19 +273,9 @@ final class NumericRulesEvaluator<T extends Number & Comparable<T>> implements E
           Objects.requireNonNull(
               config.descriptors.finiteSite, "finiteSite must be set when finite is true");
       violations =
-          RuleBase.add(violations, NativeViolations.newViolation(site, null, null, val, actual));
+          RuleBase.add(violations, NativeViolations.newViolation(site, null, null, val, true));
       if (failFast) {
         return base.done(violations);
-      }
-    }
-
-    if (lowerKind != LowerBound.NONE || upperKind != UpperBound.NONE) {
-      RuleViolation.Builder rangeViolation = buildRangeViolation(val, actual);
-      if (rangeViolation != null) {
-        violations = RuleBase.add(violations, rangeViolation);
-        if (failFast) {
-          return base.done(violations);
-        }
       }
     }
 
